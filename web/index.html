@@ -1,0 +1,275 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Invoice Prototype</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 24px; }
+      h1 { margin: 0 0 16px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+      .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+      label { display:block; font-size: 12px; color: #555; margin-bottom: 4px; }
+      input, textarea, select { width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+      tfoot td { font-weight: bold; }
+      .row { display:flex; gap:8px; }
+      button { padding: 10px 14px; border: 1px solid #ccc; border-radius: 10px; background:#fafafa; cursor:pointer; }
+      button.primary { background: #0ea5e9; color: white; border-color: #0284c7; }
+      .actions { display:flex; gap: 8px; flex-wrap: wrap; }
+      .muted { color:#666; font-size:12px; }
+      .pill { font-size: 12px; background:#eef2ff; padding:4px 8px; border-radius:999px; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  </head>
+  <body>
+    <h1>Invoice Prototype <span class="pill">Web</span></h1>
+    <div class="actions">
+      <button onclick="loadSample()">Load Sample</button>
+      <button onclick="addRow()">Add Line</button>
+      <button onclick="exportPDF()" class="primary">Export PDF</button>
+      <button onclick="saveJSON()">Save JSON</button>
+      <input type="file" id="jsonFile" accept="application/json" onchange="loadJSONFile(event)"/>
+    </div>
+
+    <p class="muted">Use this starter to enter invoice info, add lines, and export a PDF similar to your provided style.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>From (Seller)</h3>
+        <label>Name</label><input id="fromName" value="embro" />
+        <label>Tagline</label><input id="fromTag" value="Digitize Your Creativity" />
+        <label>Email</label><input id="fromEmail" value="" />
+        <label>PayPal</label><input id="fromPaypal" value="" />
+        <label>Address (one per line)</label><textarea id="fromAddress" rows="4"></textarea>
+      </div>
+
+      <div class="card">
+        <h3>Bill To (Buyer)</h3>
+        <label>Name</label><input id="toName" />
+        <label>Attention</label><input id="toAttn" />
+        <label>Email</label><input id="toEmail" />
+        <label>Address (one per line)</label><textarea id="toAddress" rows="4"></textarea>
+      </div>
+
+      <div class="card">
+        <h3>Invoice</h3>
+        <label>Invoice ID</label><input id="invoiceId" value="#1" />
+        <label>Date</label><input id="invoiceDate" type="date" />
+        <label>Currency</label><input id="currency" value="USD" />
+        <div class="row">
+          <div style="flex:1">
+            <label>Tax</label><input id="tax" type="number" step="0.01" value="0" />
+          </div>
+          <div style="flex:1">
+            <label>SubTotal</label><input id="subTotal" type="number" step="0.01" value="0" />
+          </div>
+          <div style="flex:1">
+            <label>Total</label><input id="total" type="number" step="0.01" value="0" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>Line Items</h3>
+      <table id="linesTable">
+        <thead>
+          <tr><th>Client/Project</th><th>Style</th><th>Qty</th><th>Unit</th><th>Amount</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      function addRow(item={client:'', style:'', qty:1, unit:0, amount:0}){
+        const tr = document.createElement('tr');
+        tr.innerHTML = \`
+          <td><input value="\${item.client}" /></td>
+          <td><input value="\${item.style}" /></td>
+          <td><input type="number" step="1" value="\${item.qty}" /></td>
+          <td><input type="number" step="0.01" value="\${item.unit}" /></td>
+          <td><input type="number" step="0.01" value="\${item.amount}" /></td>
+          <td><button onclick="this.closest('tr').remove(); recalc()">✕</button></td>
+        \`;
+        document.querySelector('#linesTable tbody').appendChild(tr);
+      }
+
+      function getInvoice(){
+        const rows = Array.from(document.querySelectorAll('#linesTable tbody tr')).map(tr => {
+          const cells = tr.querySelectorAll('input');
+          return {
+            client: cells[0].value,
+            style: cells[1].value,
+            qty: Number(cells[2].value || 0),
+            unit: Number(cells[3].value || 0),
+            amount: Number(cells[4].value || 0),
+          }
+        });
+        return {
+          invoiceId: $('invoiceId').value,
+          date: $('invoiceDate').value,
+          currency: $('currency').value,
+          tax: Number($('tax').value || 0),
+          subTotal: Number($('subTotal').value || 0),
+          total: Number($('total').value || 0),
+          from: {
+            name: $('fromName').value,
+            tagline: $('fromTag').value,
+            email: $('fromEmail').value,
+            paypal: $('fromPaypal').value,
+            address: $('fromAddress').value.split('\n').filter(Boolean)
+          },
+          billTo: {
+            name: $('toName').value,
+            attention: $('toAttn').value,
+            email: $('toEmail').value,
+            address: $('toAddress').value.split('\n').filter(Boolean)
+          },
+          lines: rows
+        };
+      }
+
+      function setInvoice(data){
+        $('invoiceId').value = data.invoiceId || '';
+        $('invoiceDate').value = (data.date||'').slice(0,10);
+        $('currency').value = data.currency || 'USD';
+        $('tax').value = data.tax ?? 0;
+        $('subTotal').value = data.subTotal ?? 0;
+        $('total').value = data.total ?? 0;
+
+        $('fromName').value = data.from?.name || '';
+        $('fromTag').value = data.from?.tagline || '';
+        $('fromEmail').value = data.from?.email || '';
+        $('fromPaypal').value = data.from?.paypal || '';
+        $('fromAddress').value = (data.from?.address || []).join('\n');
+
+        $('toName').value = data.billTo?.name || '';
+        $('toAttn').value = data.billTo?.attention || '';
+        $('toEmail').value = data.billTo?.email || '';
+        $('toAddress').value = (data.billTo?.address || []).join('\n');
+
+        const tbody = document.querySelector('#linesTable tbody');
+        tbody.innerHTML='';
+        (data.lines||[]).forEach(([client, style, qty, unit, amount])=>{
+          addRow({client, style, qty, unit, amount});
+        });
+        recalc();
+      }
+
+      function recalc(){
+        // Recalculate subTotal and total if unit * qty differs from amount
+        const rows = Array.from(document.querySelectorAll('#linesTable tbody tr'));
+        let sub = 0;
+        rows.forEach(tr => {
+          const cells = tr.querySelectorAll('input');
+          const qty = Number(cells[2].value||0);
+          const unit = Number(cells[3].value||0);
+          const amount = Number(cells[4].value||0) || (qty*unit);
+          cells[4].value = amount.toFixed(2);
+          sub += amount;
+        });
+        $('subTotal').value = sub.toFixed(2);
+        const tax = Number($('tax').value||0);
+        $('total').value = (sub + tax).toFixed(2);
+      }
+
+      function loadSample(){
+        fetch('../sample_data/sample_invoice.json').then(r=>r.json()).then(setInvoice);
+      }
+
+      function saveJSON(){
+        const data = getInvoice();
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (data.invoiceId||'invoice') + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function loadJSONFile(e){
+        const file = e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const data = JSON.parse(reader.result);
+          setInvoice(data);
+        };
+        reader.readAsText(file);
+      }
+
+      async function exportPDF(){
+        recalc();
+        const data = getInvoice();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        const margin = 40;
+
+        // Header
+        doc.setFontSize(18);
+        doc.text(data.from?.name || 'Invoice', margin, 50);
+        doc.setFontSize(10);
+        if (data.from?.tagline) doc.text(data.from.tagline, margin, 66);
+
+        // Right header: Invoice meta
+        const rightX = 400;
+        doc.setFontSize(12);
+        doc.text(`Invoice ID: ${data.invoiceId||''}`, rightX, 40);
+        doc.text(`Date: ${data.date||''}`, rightX, 58);
+
+        // From / To blocks
+        doc.setFontSize(12);
+        doc.text('From:', margin, 100);
+        let y = 116;
+        const fromLines = [
+          data.from?.email ? `Email: ${data.from.email}` : '',
+          data.from?.paypal ? `PayPal: ${data.from.paypal}` : '',
+          ...(data.from?.address || [])
+        ].filter(Boolean);
+        fromLines.forEach(line => { doc.text(line, margin, y); y += 16; });
+
+        doc.text('Bill To:', rightX, 100);
+        y = 116;
+        const toLines = [
+          data.billTo?.name || '',
+          data.billTo?.attention ? `ATTN - ${data.billTo.attention}`: '',
+          ...(data.billTo?.address || []),
+          data.billTo?.email || ''
+        ].filter(Boolean);
+        toLines.forEach(line => { doc.text(line, rightX, y); y += 16; });
+
+        // Table
+        const body = (data.lines || []).map(l => [l.client||'', l.style||'', String(l.qty||0), `${data.currency} ${Number(l.unit||0).toFixed(2)}`, `${data.currency} ${Number(l.amount||0).toFixed(2)}`]);
+        doc.autoTable({
+          startY: 200,
+          head: [['Client/Project', 'Style', 'Qty', 'Unit', 'Amount']],
+          body,
+          styles: { fontSize: 10, cellPadding: 6 },
+          headStyles: { fillColor: [240,240,240] }
+        });
+
+        // Totals
+        let afterTableY = doc.lastAutoTable.finalY + 20;
+        doc.text(`Sub Total: ${data.currency} ${Number(data.subTotal||0).toFixed(2)}`, rightX, afterTableY);
+        afterTableY += 18;
+        doc.text(`Tax: ${data.currency} ${Number(data.tax||0).toFixed(2)}`, rightX, afterTableY);
+        afterTableY += 18;
+        doc.setFont(undefined, 'bold');
+        doc.text(`Total: ${data.currency} ${Number(data.total||0).toFixed(2)}`, rightX, afterTableY);
+        doc.setFont(undefined, 'normal');
+
+        doc.save((data.invoiceId||'invoice') + '.pdf');
+      }
+
+      // Auto recalc when fields change
+      document.body.addEventListener('input', (e)=>{
+        if(['linesTable','tax'].some(id=> e.target.closest('#'+id))) recalc();
+      }, true);
+    </script>
+  </body>
+</html>

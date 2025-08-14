@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Invoice Prototype",
+    "slug": "invoice-prototype",
+    "scheme": "invoiceproto",
+    "ios": {
+      "supportsTablet": true
+    },
+    "platforms": [
+      "ios"
+    ],
+    "orientation": "portrait",
+    "version": "1.0.0"
+  }
+}

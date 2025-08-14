@@ -1,0 +1,248 @@
+{
+  "invoiceId": "#36",
+  "date": "2025-08-05",
+  "from": {
+    "name": "embro",
+    "tagline": "Digitize Your Creativity",
+    "email": "kumar@embro.in",
+    "paypal": "kumar.embro@gmail.com",
+    "address": [
+      "Kumar Rajan",
+      "7/48B Ariyakkoundan Palayam",
+      "Nambiyampalayam post, Tiruppur Dst,",
+      "TamilNadu, India - 641654"
+    ]
+  },
+  "billTo": {
+    "name": "CC Canada",
+    "attention": "MR MATT",
+    "address": [
+      "84 King George Rd",
+      "Brantford, ON"
+    ],
+    "email": "matt@campuscrew.com"
+  },
+  "lines": [
+    [
+      "Norris Bait and Tackle INC",
+      "Hat Front",
+      3,
+      8.0,
+      24.0
+    ],
+    [
+      "Norris Bait and Tackle INC",
+      "Full Front",
+      3,
+      15.0,
+      45.0
+    ],
+    [
+      "Norris Bait and Tackle INC",
+      "Left Chest",
+      2,
+      10.0,
+      20.0
+    ],
+    [
+      "Norris Bait and Tackle INC",
+      "Sleeve",
+      1,
+      15.0,
+      15.0
+    ],
+    [
+      "INDIAN RIVER TRADING COMPANY",
+      "Left Chest",
+      1,
+      10.0,
+      10.0
+    ],
+    [
+      "INDIAN RIVER TRADING COMPANY",
+      "Full Front",
+      2,
+      15.0,
+      30.0
+    ],
+    [
+      "INDIAN RIVER TRADING COMPANY",
+      "Hat Front",
+      2,
+      8.0,
+      16.0
+    ],
+    [
+      "Harbour West Marina",
+      "Full Front",
+      1,
+      15.0,
+      15.0
+    ],
+    [
+      "Harbour West Marina",
+      "Left Chest",
+      1,
+      10.0,
+      10.0
+    ],
+    [
+      "WOLFHEAD DISTILLERY - MOSTLY REPEAT",
+      "Full Front",
+      1,
+      15.0,
+      15.0
+    ],
+    [
+      "WOLFHEAD DISTILLERY - MOSTLY REPEAT",
+      "Full Back",
+      1,
+      15.0,
+      15.0
+    ],
+    [
+      "Greens At Renton",
+      "Full Front",
+      3,
+      15.0,
+      45.0
+    ],
+    [
+      "Greens At Renton",
+      "Logos",
+      1,
+      10.0,
+      10.0
+    ],
+    [
+      "Greens At Renton",
+      "Hat Front",
+      1,
+      8.0,
+      8.0
+    ],
+    [
+      "The Cottage PART 1",
+      "Full Front",
+      6,
+      15.0,
+      90.0
+    ],
+    [
+      "Wheatley Provincial Park",
+      "Left Chest",
+      3,
+      10.0,
+      30.0
+    ],
+    [
+      "Wheatley Provincial Park",
+      "Full Front",
+      7,
+      15.0,
+      105.0
+    ],
+    [
+      "Trisport Events",
+      "Full Front",
+      1,
+      15.0,
+      15.0
+    ],
+    [
+      "Brantford Harlequins",
+      "Left Chest",
+      1,
+      10.0,
+      10.0
+    ],
+    [
+      "Brantford Harlequins",
+      "Hat Front",
+      1,
+      8.0,
+      8.0
+    ],
+    [
+      "Brantford Harlequins",
+      "Left Chest",
+      2,
+      10.0,
+      20.0
+    ],
+    [
+      "Brantford Harlequins",
+      "Full Front",
+      4,
+      15.0,
+      60.0
+    ],
+    [
+      "Anderson's Lodge",
+      "Hat Front",
+      1,
+      8.0,
+      8.0
+    ],
+    [
+      "CZ Karate Canada",
+      "Hat Front",
+      1,
+      8.0,
+      8.0
+    ],
+    [
+      "CZ Karate Canada",
+      "Hat Back",
+      1,
+      8.0,
+      8.0
+    ],
+    [
+      "CZ Karate Canada",
+      "Left Chest",
+      1,
+      10.0,
+      10.0
+    ],
+    [
+      "CZ Karate Canada",
+      "Logos",
+      1,
+      10.0,
+      10.0
+    ],
+    [
+      "Bear Ridge Campground",
+      "Hat Front",
+      1,
+      8.0,
+      8.0
+    ],
+    [
+      "Bear Ridge Campground",
+      "Full Front",
+      1,
+      15.0,
+      15.0
+    ],
+    [
+      "Blind River",
+      "Full Front",
+      4,
+      15.0,
+      60.0
+    ],
+    [
+      "Blind River",
+      "Hat Front",
+      3,
+      8.0,
+      24.0
+    ]
+  ],
+  "subTotal": 767.0,
+  "tax": 100.0,
+  "total": 867.0,
+  "currency": "USD"
+}
